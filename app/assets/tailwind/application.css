@@ -519,6 +519,16 @@ dialog[data-dialog-target="dialog"][open]::backdrop {
    `<body class="body">` an actual definition. */
 @layer base {
   body { font-family: var(--font-sans); color: var(--fg-body); background: var(--surface-page); margin: 0; }
+  /* Installed-PWA safe areas. The viewport is viewport-fit=cover, so on a notched
+     phone in landscape, and above the home indicator, content would otherwise run
+     under the hardware. env() is 0 everywhere else, so this is a no-op in a plain
+     browser tab. The top inset is left alone: the iOS status bar style is "default"
+     (opaque), so the page already starts below it. */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
   a { color: var(--fg-link); text-decoration: none; }
   /* Controls are not prose — text inside a button (label, count, the vote-hero
      stance labels) should never be selectable or highlight-drag. Covers every
@@ -527,4 +537,12 @@ dialog[data-dialog-target="dialog"][open]::backdrop {
      same `select-none` for the <a>-styled pill buttons a bare `button` selector
      can't reach. `[type="submit"]`/`[type="button"]` catch the <input> variants. */
   button, [type="button"], [type="submit"], [type="reset"] { user-select: none; -webkit-user-select: none; }
+}
+
+/* The fixed top bars (shared/_navbar, errors/show) span the full width with
+   inset-x-0, so the body's side padding doesn't reach them; give them the same
+   side insets. Unlayered, but the bars carry no padding utilities of their own. */
+.safe-x {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
 }

@@ -30,6 +30,39 @@ them.
 Next up: **Project 3 (Hotwire Native)** — not started. (Slice 11, below, closed the last
 `Api::V1` security items that were meant to be frozen before native clients consume the API.)
 
+## Stay signed in + installable PWA — DONE ✅ (branch `claude/blissful-davinci-hgdov1`, not merged)
+
+_2026-12-19. Users were being signed out every time the browser or installed app closed,
+and the "PWA" wasn't installable._
+
+**Sessions.** "Remember me" is ticked by default on the password form, and passkey + Google
+sign-ins always remember (neither has the box). `remember_for = 1.year` with
+`extend_remember_period = true`, so the window slides and an active user is never signed out.
+`expire_all_remember_me_on_sign_out = false`: it used to make a sign-out on one device kill
+every other device's remember cookie. Revocation is now explicit: **Account settings → "Sign
+out of all other devices"** (`DELETE /settings/sessions`, `DeviceSessionsController`) rotates
+the new nullable `users.session_token`, which `User#authenticatable_salt` mixes in, so both
+live sessions and remember cookies elsewhere stop validating. The token is nil until first
+rotated, so the migration logged nobody out. A password change still revokes everything.
+A stale CSRF token on an HTML/Turbo write now redirects back with "Please try again"
+instead of the 422 page; JSON still fails hard.
+
+Trap found on the way: the passkey path must call `remember_me(user)` explicitly. Setting
+`user.remember_me = true` does nothing there, because `warden.authenticate(:passkey)` has
+already set the user, so `sign_in` is a no-op and Devise's remember hook never runs.
+
+**PWA.** The layout now links `/site.webmanifest` (it was never linked) and adds
+apple-touch-icon / apple-* / theme-color meta and `viewport-fit=cover`. The manifest has a name,
+`id`/`start_url`/`scope`, maskable icons (`public/maskable-*.png`) and shortcuts. `theme-color`
+follows dark mode (head script + `theme_controller`, re-synced on `turbo:load` because Turbo
+swaps head meta). Safe-area insets: `body` padding plus a `.safe-x` class on the fixed top
+bars. Chrome's `Page.getInstallabilityErrors` returns none. **Deferred:** service worker
+(offline page, Web Push), manifest screenshots, share target.
+
+**Unrelated, found by `bin/ci`:** `bundler-audit` now fails on 88 newly published advisories
+across 19 gems in the existing lockfile (rack, puma, actionpack, nokogiri, addressable…). It needs a
+dependency-upgrade pass; this branch doesn't touch `Gemfile.lock`.
+
 ## Passkey / WebAuthn login — DONE ✅ (branch `passkey-webauthn-login`, merged)
 
 _2026-09-03. Passwordless login via WebAuthn/FIDO2 passkeys (Face ID / fingerprint / security key),

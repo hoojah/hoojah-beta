@@ -13,6 +13,9 @@ export default class extends Controller {
     const next = el.getAttribute("data-theme") === "dark" ? "light" : "dark"
     el.setAttribute("data-theme", next)
     try { localStorage.setItem("hoojah-theme", next) } catch (e) {}
+    // Keep the browser / installed-app status bar in step (defined by the layout's
+    // no-FOUC head script).
+    if (window.hoojahSyncThemeColor) window.hoojahSyncThemeColor()
   }
 
   cycleScheme() {

@@ -5,9 +5,30 @@
 <html data-theme="light" data-scheme="spectrum">
   <head>
     <title>Hoojah</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <%# viewport-fit=cover lets the installed app use the full screen; the safe-area
+        insets are then honoured in application.css (body + the fixed top bars). %>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
+    <%# Installable PWA. Without this link browsers never read the manifest, so the
+        app couldn't be installed and iOS "Add to Home Screen" made a bookmark.
+        The apple-* tags cover iOS, which reads the icon and title from here rather
+        than from the manifest. Status bar stays "default" (opaque) so the page starts
+        below it and the fixed navbar is never drawn under the clock. %>
+    <link rel="manifest" href="/site.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-title" content="Hoojah">
+    <meta name="application-name" content="Hoojah">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <%# Browser chrome / status-bar colour, matched to the navbar. The server sends
+        the light value; the script below swaps in the dark one when data-theme is
+        dark (and again after each Turbo visit, since Turbo swaps head meta tags for
+        the incoming page's copies). theme_controller updates it on toggle. %>
+    <meta name="theme-color" content="#ffffff" data-light="#ffffff" data-dark="#12141a">
     <%# No-FOUC: re-apply the persisted theme/scheme BEFORE the stylesheet paints,
         so a dark-mode user never flashes light on first load. Reads localStorage
         only and sets attributes — it contains NO Tailwind utility strings, so the
@@ -22,6 +43,15 @@
           if (t === "light" || t === "dark") el.setAttribute("data-theme", t);
           if (s === "spectrum" || s === "signal" || s === "ballot") el.setAttribute("data-scheme", s);
         } catch (e) {}
+        function syncThemeColor() {
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (!m) return;
+          var dark = document.documentElement.getAttribute("data-theme") === "dark";
+          m.setAttribute("content", m.getAttribute(dark ? "data-dark" : "data-light"));
+        }
+        syncThemeColor();
+        document.addEventListener("turbo:load", syncThemeColor);
+        window.hoojahSyncThemeColor = syncThemeColor;
       })();
     </script>
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>

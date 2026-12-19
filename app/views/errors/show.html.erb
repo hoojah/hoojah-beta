@@ -3,7 +3,7 @@
     current_user.unread_notifications_count (a live DB query). A DB-outage 500 would then
     re-hit the DB while rendering its own error page, raise again inside ShowExceptions,
     and collapse to Rails' bare failsafe text. This header is query-free. %>
-<header class="fixed top-0 inset-x-0 z-20 bg-nav backdrop-blur border-b border-hairline">
+<header class="fixed top-0 inset-x-0 z-20 bg-nav backdrop-blur border-b border-hairline safe-x">
   <div class="max-w-xl mx-auto px-4 h-14 flex items-center">
     <%= link_to root_path, class: "flex items-center no-underline", aria: {label: "Hoojah"} do %>
       <%= image_tag "logo.svg", alt: "Hoojah", class: "h-7 w-auto" %>
