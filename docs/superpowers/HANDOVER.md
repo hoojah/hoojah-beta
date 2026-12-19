@@ -59,9 +59,13 @@ swaps head meta). Safe-area insets: `body` padding plus a `.safe-x` class on the
 bars. Chrome's `Page.getInstallabilityErrors` returns none. **Deferred:** service worker
 (offline page, Web Push), manifest screenshots, share target.
 
-**Unrelated, found by `bin/ci`:** `bundler-audit` now fails on 88 newly published advisories
-across 19 gems in the existing lockfile (rack, puma, actionpack, nokogiri, addressable…). It needs a
-dependency-upgrade pass; this branch doesn't touch `Gemfile.lock`.
+**Gem security upgrade (same branch).** `bin/ci` had started failing `bundler-audit` on 88
+newly published advisories across 19 gems. Fixed with `bundle update --conservative` on just those
+gems, no Gemfile changes: Rails 8.1.3.1 → 8.1.4.1, puma 7.2.1 → 7.2.4 (kept on 7.x), rack 3.2.9,
+nokogiri 1.19.7, omniauth 2.1.4 → 2.4.3, oauth2 2.1.0, webauthn 3.4.3 → 3.5.2 (with newer cbor/cose),
+websocket-driver 0.9.2, plus patch bumps to loofah, crass, addressable, msgpack,
+rails-html-sanitizer and rack-protection. The omniauth/webauthn jumps are the ones to watch in
+production (Google and passkey sign-in); their request specs pass. `bin/ci` is fully green.
 
 ## Passkey / WebAuthn login — DONE ✅ (branch `passkey-webauthn-login`, merged)
 
