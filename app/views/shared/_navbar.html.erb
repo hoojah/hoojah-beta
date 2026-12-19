@@ -194,3 +194,7 @@
   </div>
 </nav>
 <div class="h-14"></div>
+<%# Flash goes AFTER the spacer so the fixed bar can't cover it; the flag stops the
+    layout rendering it a second time (layouts are rendered after the template). %>
+<%= render "layouts/flash" %>
+<% content_for :flash_rendered, "1" %>

@@ -18,13 +18,20 @@
     accent — visible, on-palette, and it introduces no new colour.
 
     `data-turbo-temporary` so Turbo discards the banner on the next visit and a
-    stale message never outlives the request that produced it. %>
+    stale message never outlives the request that produced it.
+
+    Placement: pages with the FIXED `shared/navbar` render this partial themselves,
+    right after the navbar's spacer (and flag `:flash_rendered`), so the bar no longer
+    covers the banner and the spacer no longer opens a gap beneath it. The layout
+    renders it only for pages without that navbar (auth screens etc.). Spacing: `pt-4`
+    above, nothing below — the page's own top padding separates it from the body, so a
+    trailing margin stacked on that read as a gap. %>
 <% messages = flash.to_h.reject { |_type, message| message.blank? } %>
 <% if messages.any? %>
-  <div class="max-w-2xl mx-auto px-6 pt-4">
+  <div class="max-w-2xl mx-auto px-6 pt-4 space-y-2">
     <% messages.each do |type, message| %>
       <div data-turbo-temporary
-           class="mb-4 rounded bg-card-2 text-ink text-sm px-3 py-2 border-l-4 border-primary"
+           class="rounded bg-card-2 text-ink text-sm px-3 py-2 border-l-4 border-primary"
            data-flash="<%= type %>" role="<%= type.to_s == "alert" ? "alert" : "status" %>">
         <%= message %>
       </div>

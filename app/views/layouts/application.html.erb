@@ -28,7 +28,8 @@
     <%= javascript_importmap_tags %>
   </head>
   <body>
-    <%= render "layouts/flash" %>
+    <%# Pages using the fixed `shared/navbar` render the flash below it themselves. %>
+    <%= render "layouts/flash" unless content_for?(:flash_rendered) %>
     <%= yield %>
   </body>
 </html>
