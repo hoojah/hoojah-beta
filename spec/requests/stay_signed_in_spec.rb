@@ -120,6 +120,19 @@ RSpec.describe "Staying signed in", type: :request do
       expect(user.authenticatable_salt).to eq(user.encrypted_password[0, 29])
     end
 
+    # Production outage, 2026-12-19: the code reached production before its migration,
+    # and every sign-in (email and Google) 500'd with NameError on session_token, because
+    # Devise reads authenticatable_salt both to store the session and to write the
+    # remember cookie. Sign-in must not depend on this column existing.
+    it "falls back to Devise's own salt when the session_token column is missing" do
+      allow(user).to receive(:has_attribute?).and_call_original
+      allow(user).to receive(:has_attribute?).with(:session_token).and_return(false)
+      allow(user).to receive(:session_token).and_raise(NameError, "undefined local variable or method 'session_token'")
+
+      expect(user.authenticatable_salt).to eq(user.encrypted_password[0, 29])
+      expect { User.serialize_into_cookie(user) }.not_to raise_error
+    end
+
     it "changes when the session token rotates" do
       before = user.authenticatable_salt
       user.rotate_session_token!

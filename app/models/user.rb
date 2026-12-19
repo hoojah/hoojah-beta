@@ -146,9 +146,15 @@ class User < ApplicationRecord
   # a single column write: rotate it and every outstanding session and remember cookie
   # stops validating. Until a user first rotates, the token is nil and the salt is
   # exactly Devise's own, so adding the column logged nobody out.
+  #
+  # has_attribute? guard: this sits on EVERY sign-in path (session store + remember
+  # cookie), so a missing column must degrade to plain Devise, not 500. That outage
+  # happened on 2026-12-19 when the code deployed ahead of its migration. Without the
+  # column, "sign out of all devices" can't work, but signing in does.
   def authenticatable_salt
     salt = super
-    session_token.present? ? "#{salt}#{session_token}" : salt
+    token = session_token if has_attribute?(:session_token)
+    token.present? ? "#{salt}#{token}" : salt
   end
 
   def rotate_session_token!
