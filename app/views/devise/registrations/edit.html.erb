@@ -68,6 +68,20 @@
 
   <%= render "ui/divider", class: "my-6" %>
 
+  <%# Sign-ins last a year and signing out here no longer signs out the other
+      devices, so this is the way to cut off a lost phone or a shared computer. This
+      device stays signed in. %>
+  <h3 class="text-lg font-semibold mb-2">Signed-in devices</h3>
+
+  <div class="flex items-center gap-2 text-sm text-grey">
+    Lost a phone?
+    <%= button_to "Sign out of all other devices", device_sessions_path, method: :delete,
+          data: { turbo_confirm: "Sign out everywhere except this device?" },
+          class: ds_button_classes(tone: "neutral", size: :sm) %>
+  </div>
+
+  <%= render "ui/divider", class: "my-6" %>
+
   <h3 class="text-lg font-semibold mb-2">Cancel my account</h3>
 
   <div class="flex items-center gap-2 text-sm text-grey">

@@ -172,6 +172,10 @@ Rails.application.routes.draw do
   #   create  — POST: verify the attestation and persist the credential
   #   update  — PATCH: rename a passkey
   #   destroy — DELETE: remove a passkey
+  # "Sign out of all other devices" (2026-12). Owner-only by construction like
+  # /settings/passkeys, so no username in the URL. A MAIN route (CSRF on), never
+  # Api::V1. `delete` because it destroys every other sign-in.
+  delete "/settings/sessions", to: "device_sessions#destroy", as: :device_sessions
   get "/settings/passkeys", to: "passkeys#index", as: :passkeys
   post "/settings/passkeys/options", to: "passkeys#options", as: :passkey_registration_options
   post "/settings/passkeys", to: "passkeys#create"

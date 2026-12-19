@@ -54,7 +54,13 @@
 
       <% if devise_mapping.rememberable? %>
         <div class="mt-4 flex items-center gap-2">
-          <%= f.check_box :remember_me, class: "w-4 h-4" %>
+          <%# Ticked by default: most people never touch it, and unticked meant being
+              signed out every time the browser or installed app closed. A failed
+              log-in re-renders with the submitted value, so someone who unticked it
+              keeps it unticked. %>
+          <%= f.check_box :remember_me,
+                checked: resource.remember_me.nil? || ActiveModel::Type::Boolean.new.cast(resource.remember_me),
+                class: "w-4 h-4" %>
           <%= f.label :remember_me, class: "text-sm text-ink-2" %>
         </div>
       <% end %>

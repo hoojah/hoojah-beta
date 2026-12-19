@@ -140,6 +140,21 @@ class User < ApplicationRecord
     candidate
   end
 
+  # Devise keys BOTH the session (warden serializes [id, salt]) and the remember cookie
+  # (rememberable_value falls back to this salt — there is no remember_token column)
+  # off authenticatable_salt. Mixing in session_token makes "sign out of all devices"
+  # a single column write: rotate it and every outstanding session and remember cookie
+  # stops validating. Until a user first rotates, the token is nil and the salt is
+  # exactly Devise's own, so adding the column logged nobody out.
+  def authenticatable_salt
+    salt = super
+    session_token.present? ? "#{salt}#{session_token}" : salt
+  end
+
+  def rotate_session_token!
+    update_column(:session_token, Devise.friendly_token)
+  end
+
   def unread_notifications_count
     notifications.unread.count
   end

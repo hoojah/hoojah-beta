@@ -19,7 +19,23 @@ class ApplicationController < ActionController::Base
 
   rescue_from Pundit::NotAuthorizedError, with: :user_not_authorized
 
+  # A stale CSRF token is almost never an attack in practice: it's a tab or installed
+  # PWA resumed from the background holding a page rendered under a session that has
+  # since been replaced (closed app, remember-cookie restore, sign-out elsewhere). The
+  # branded 422 read as "you've been kicked out". For HTML/Turbo, bounce back to the
+  # same page, which re-renders with a fresh token, and ask for a retry. Nothing was
+  # written, so this is as safe as the 422. JSON (passkey fetches, any other client)
+  # still gets the real error via exceptions_app.
+  rescue_from ActionController::InvalidAuthenticityToken, with: :stale_form
+
   private
+
+  def stale_form(exception)
+    raise exception unless request.format.html? || request.format.turbo_stream?
+
+    redirect_back fallback_location: root_path, status: :see_other,
+      alert: "That page had been open a while. Please try again."
+  end
 
   def user_not_authorized
     respond_to do |format|

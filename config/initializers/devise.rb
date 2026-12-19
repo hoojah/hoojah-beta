@@ -166,14 +166,22 @@ Devise.setup do |config|
   # config.confirmation_keys = [:email]
 
   # ==> Configuration for :rememberable
-  # The time the user will be remembered without asking for credentials again.
-  # config.remember_for = 2.weeks
+  # Stay-signed-in policy (2026-12). Hoojah is a social app used largely from phones
+  # and the installed PWA, where the plain session cookie dies whenever the browser
+  # (or, on iOS, the home-screen app) is closed. The remember cookie is what keeps
+  # people signed in, so: a year, sliding (extend_remember_period re-issues the cookie
+  # with a fresh expiry each time it restores a session), and an active user is never
+  # signed out. Someone idle for a full year signs in again.
+  config.remember_for = 1.year
+  config.extend_remember_period = true
 
-  # Invalidates all the remember me tokens when the user signs out.
-  config.expire_all_remember_me_on_sign_out = true
-
-  # If true, extends the user's remember period when remembered via cookie.
-  # config.extend_remember_period = false
+  # FALSE on purpose. When true, signing out on ONE device nils remember_created_at,
+  # and the next remember elsewhere re-stamps it, so every other device's remember
+  # cookie (generated before the stamp) stops validating: logging out on a laptop
+  # silently logged the phone out too. Revoking every device is now an explicit
+  # action (DeviceSessionsController, which rotates User#session_token), and a
+  # password change still invalidates all cookies via authenticatable_salt.
+  config.expire_all_remember_me_on_sign_out = false
 
   # Options to be passed to the created cookie. For instance, you can set
   # secure: true in order to force SSL only cookies.

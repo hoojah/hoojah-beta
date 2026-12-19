@@ -45,6 +45,18 @@ RSpec.describe "Passkey login", type: :request do
       expect(response).to have_http_status(:ok)
     end
 
+    it "always issues the remember cookie (no Remember me box on passkey login)" do
+      user = create(:user, webauthn_id: WebAuthn.generate_user_id)
+      register!(user)
+
+      post "/login/passkey/options"
+      challenge = JSON.parse(response.body).fetch("challenge")
+      assertion = fake_client.get(challenge: challenge, user_verified: true)
+      post "/login/passkey", params: {credential: assertion.to_json}
+
+      expect(cookies["remember_user_token"]).to be_present
+    end
+
     it "returns 401 on a tampered/failed assertion" do
       user = create(:user, webauthn_id: WebAuthn.generate_user_id)
       register!(user)

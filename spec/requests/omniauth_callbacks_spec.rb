@@ -9,6 +9,13 @@ RSpec.describe "Google OmniAuth callbacks", type: :request do
     expect(User.find_by(uid: "u1")).to be_present
   end
 
+  it "always issues the remember cookie (the Google button has no Remember me box)" do
+    mock_google_auth(email: "oauth.remember@gmail.com", uid: "u2")
+    post "/auth/google_oauth2"
+    follow_redirect!
+    expect(cookies["remember_user_token"]).to be_present
+  end
+
   it "redirects to login on failure" do
     OmniAuth.config.mock_auth[:google_oauth2] = :invalid_credentials
     post "/auth/google_oauth2"
