@@ -10,7 +10,8 @@ class LinkUnfurler
   Image = Data.define(:body, :content_type)
 
   MAX_HTML_BYTES = 2.megabytes
-  MAX_IMAGE_BYTES = 3.megabytes
+  # Same cap as an uploaded hoojah image. GIF pages (Tenor) routinely serve 3-4 MB.
+  MAX_IMAGE_BYTES = Hujah::MAX_IMAGE_BYTES
   TITLE_MAX = 200
   DESCRIPTION_MAX = 300
 

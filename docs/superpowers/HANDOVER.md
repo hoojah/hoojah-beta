@@ -38,7 +38,8 @@ _2027-01-01. The first external link in a hoojah body is shown as an info card._
 (`hujahs.link_preview_id`). `Hujah` assigns it in `before_save` when the body changes and
 enqueues `FetchLinkPreviewJob` after commit; the job swaps the card into open pages over Turbo
 Streams. Cards refresh after 7 days and failures after 1 hour, but only when the link is posted
-again. **Needs the Solid Queue worker running** (`bin/jobs`), or cards stay pending.
+again. **Needs a Solid Queue worker**, or cards stay pending:
+either a second service running `bin/jobs`, or `SOLID_QUEUE_IN_PUMA=1` on the web app.
 
 - `PublicHttpClient` is the only safe way to fetch a user-supplied URL: it checks every resolved
   address, pins the connection to it, and repeats that on each redirect. Do not swap it for

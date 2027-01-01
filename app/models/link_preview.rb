@@ -87,9 +87,14 @@ class LinkPreview < ApplicationRecord
 
   private
 
+  # Uploaded BEFORE it is attached, so a storage failure costs the card its picture, not the
+  # whole card, and never leaves an attachment pointing at a file that is not there.
   def attach_image(source)
     extension = source.content_type.delete_prefix("image/")
-    image.attach(io: StringIO.new(source.body), filename: "preview.#{extension}", content_type: source.content_type)
+    image.attach(ActiveStorage::Blob.create_and_upload!(io: StringIO.new(source.body),
+      filename: "preview.#{extension}", content_type: source.content_type))
+  rescue => e
+    Rails.logger.error("LinkPreview #{id}: image not stored: #{e.class}: #{e.message}")
   end
 
   # Fills the empty placeholder on pages rendered while the fetch was still running.

@@ -36,3 +36,8 @@ pidfile ENV.fetch("PIDFILE") { "tmp/pids/server.pid" }
 
 # Allow puma to be restarted by `rails restart` command.
 plugin :tmp_restart
+
+# Run the Solid Queue worker inside this process instead of as a second service. Without
+# one or the other no background job ever runs: no link cards, no recurring jobs, no file
+# purges. Opt-in, so a deployment that already has a `bin/jobs` service is unchanged.
+plugin :solid_queue if ENV["SOLID_QUEUE_IN_PUMA"]

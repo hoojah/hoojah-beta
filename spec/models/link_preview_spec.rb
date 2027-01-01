@@ -42,6 +42,14 @@ RSpec.describe LinkPreview do
       expect(preview.image.download).to eq(png)
     end
 
+    it "still shows the card when the image cannot be stored" do
+      allow(LinkUnfurler).to receive(:call).and_return(result)
+      allow(ActiveStorage::Blob).to receive(:create_and_upload!).and_raise(Errno::ECONNREFUSED)
+      preview.fetch!
+      expect(preview.reload).to have_attributes(status: "fetched", title: "T")
+      expect(preview.image).not_to be_attached
+    end
+
     it "marks a dead link failed, but keeps an existing card when a refresh fails" do
       allow(LinkUnfurler).to receive(:call).and_return(nil)
       preview.fetch!
