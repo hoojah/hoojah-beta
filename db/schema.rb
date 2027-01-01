@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_000000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -183,6 +183,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000000) do
     t.datetime "favourited_at"
     t.string "image_alt"
     t.datetime "image_removed_at"
+    t.bigint "link_preview_id"
     t.integer "moderation_status", default: 0, null: false
     t.integer "neutral_count", default: 0
     t.string "neutral_label"
@@ -192,8 +193,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000000) do
     t.bigint "user_id", null: false
     t.integer "visibility", default: 0, null: false
     t.integer "vote"
+    t.index ["link_preview_id"], name: "index_hujahs_on_link_preview_id"
     t.index ["slug"], name: "index_hujahs_on_slug", unique: true
     t.index ["user_id"], name: "index_hujahs_on_user_id"
+  end
+
+  create_table "link_previews", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "description"
+    t.datetime "fetched_at"
+    t.string "host"
+    t.integer "status", default: 0, null: false
+    t.string "title"
+    t.datetime "updated_at", null: false
+    t.string "url", null: false
+    t.index ["url"], name: "index_link_previews_on_url", unique: true
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -300,6 +314,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_000000) do
   add_foreign_key "follows", "users", column: "follower_id"
   add_foreign_key "hashtag_hujahs", "hashtags"
   add_foreign_key "hashtag_hujahs", "hujahs"
+  add_foreign_key "hujahs", "link_previews"
   add_foreign_key "hujahs", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "user_badges", "users"

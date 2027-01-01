@@ -194,7 +194,7 @@ class User < ApplicationRecord
       end
     # Moderation: E6 sweep — the profile Hoojahs tab (HTML + API UserSerializer)
     # never lists removed claims.
-    base.not_removed.where(parent_id: nil).includes(user: {avatar_attachment: :blob}).order(updated_at: :desc)
+    base.not_removed.where(parent_id: nil).includes(link_preview: {image_attachment: :blob}, user: {avatar_attachment: :blob}).order(updated_at: :desc)
   end
 
   # SQL counterpart to #visible_to? for LIST surfaces (search, Phase 2). Must match

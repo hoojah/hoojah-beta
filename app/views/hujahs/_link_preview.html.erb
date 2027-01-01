@@ -1,0 +1,10 @@
+<%# The hoojah's link card, or while it is still being fetched an invisible placeholder that
+    the job swaps for the card. Locals: hujah. Only a pending preview opens a stream, and
+    only for signed-in viewers, because the socket rejects anonymous connections. %>
+<% preview = hujah.link_preview %>
+<% if preview&.fetched? %>
+  <%= render "link_previews/link_preview", link_preview: preview %>
+<% elsif preview&.pending? && user_signed_in? %>
+  <%= turbo_stream_from preview %>
+  <div class="<%= preview.dom_class %>"></div>
+<% end %>

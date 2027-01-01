@@ -27,6 +27,10 @@ the [README](../README.md); for full project status / history and the deferred b
 - **@mentions** — `@handle` in a hoojah body renders an injection-safe link to
   `/u/:handle` (tokenized before `simple_format`/`auto_link` so an `@` inside an email or
   URL is never linkified) and notifies each mentioned user once on create.
+- **Link cards** — the first external link in a hoojah or response becomes an info card
+  (image, site, title, description) on the feed, hoojah page, profile and responses. It is
+  fetched in the background and appears live; a link that ends the text is replaced by its
+  card. Links to Hoojah itself, and pages with no usable title, stay plain links.
 - **Debate** — a one-on-one, turn-based debate escalated from an argument. Challenge the
   argument's author on a standalone page (`/hoojah/:slug/debates/new`: stance, 2 / 3 / 5 rounds,
   a 500-character opening that becomes turn 1) → they accept/decline → alternating

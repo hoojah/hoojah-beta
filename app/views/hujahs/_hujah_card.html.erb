@@ -53,7 +53,8 @@
         anchors format_body injects, which is invalid HTML. The thread is reached via
         the Jump in pill and the response count below. Tags and mentions stay clickable. %>
     <div class="px-4 pt-3 pb-0">
-      <div class="hujah-body text-ink text-lg leading-snug"><%= format_body(hujah.body) %></div>
+      <div class="hujah-body text-ink text-lg leading-snug"><%= format_body(hujah.body_beside_link_preview) %></div>
+      <%= render "hujahs/link_preview", hujah: hujah %>
     </div>
 
     <%# Attached image (top-level claims only), 16:9 below the body. Padded to the

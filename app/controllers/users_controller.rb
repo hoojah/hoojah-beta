@@ -136,7 +136,7 @@ class UsersController < ApplicationController
     case tab
     when "responses"
       @pagy, replies = pagy(:countless,
-        @user.hujahs.where.not(parent_id: nil).includes(user: {avatar_attachment: :blob}, parent: {user: {avatar_attachment: :blob}}).order(updated_at: :desc))
+        @user.hujahs.where.not(parent_id: nil).includes(link_preview: {image_attachment: :blob}, user: {avatar_attachment: :blob}, parent: {user: {avatar_attachment: :blob}}).order(updated_at: :desc))
       replies.select { |reply| reply.visible_to?(current_user) }
     when "debates"
       base = Debate.where(challenger_id: @user.id).or(Debate.where(opponent_id: @user.id))

@@ -1,0 +1,25 @@
+<%# Info card for a link in a hoojah. Locals: link_preview (fetched).
+
+    Every string here was chosen by the linked page and is escaped by ERB. The href is the
+    URL the author posted, and `host` is where it really led, so the card cannot pass for
+    another site. The lifted stacking keeps it clickable inside the profile and response
+    cards, whose whole surface is covered by a stretched link. %>
+<%= link_to link_preview.url, target: "_blank", rel: "noopener nofollow ugc",
+      data: {testid: "link-preview"},
+      class: "#{link_preview.dom_class} relative z-10 mt-3 flex overflow-hidden rounded-2xl border border-hairline bg-card-2 no-underline" do %>
+  <% if link_preview.image.attached? %>
+    <span class="relative block w-28 shrink-0">
+      <img src="<%= rails_storage_proxy_path(link_preview.image) %>" alt="" loading="lazy"
+           class="absolute inset-0 w-full h-full object-cover">
+    </span>
+  <% end %>
+  <span class="block min-w-0 flex-1 p-3">
+    <span class="flex items-center gap-1 text-xs text-ink-2">
+      <%= lucide_icon("link", class: "w-3 h-3 shrink-0") %><span class="truncate"><%= link_preview.host %></span>
+    </span>
+    <span class="mt-1 text-sm font-semibold leading-snug text-ink line-clamp-2"><%= link_preview.title %></span>
+    <% if link_preview.description.present? %>
+      <span class="mt-1 text-xs leading-snug text-ink-2 line-clamp-2"><%= link_preview.description %></span>
+    <% end %>
+  </span>
+<% end %>

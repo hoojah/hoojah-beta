@@ -142,7 +142,8 @@
       </div>
     </div>
 
-    <h1 class="hujah-body mt-4 text-2xl font-semibold leading-snug tracking-tight text-ink"><%= format_body(@hujah.body) %></h1>
+    <h1 class="hujah-body mt-4 text-2xl font-semibold leading-snug tracking-tight text-ink"><%= format_body(@hujah.body_beside_link_preview) %></h1>
+    <%= render "hujahs/link_preview", hujah: @hujah %>
 
     <%# Attached image (16:9, below the claim). Renders nothing when there is no
         image; held/shown states per Hujah#image_display_state. %>

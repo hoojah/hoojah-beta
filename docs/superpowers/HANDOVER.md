@@ -30,6 +30,26 @@ them.
 Next up: **Project 3 (Hotwire Native)** — not started. (Slice 11, below, closed the last
 `Api::V1` security items that were meant to be frozen before native clients consume the API.)
 
+## Link cards — DONE ✅ (branch `claude/practical-maxwell-hexap2`, not merged)
+
+_2027-01-01. The first external link in a hoojah body is shown as an info card._
+
+`LinkPreview` is one row per canonical URL, shared by every hoojah that links to it
+(`hujahs.link_preview_id`). `Hujah` assigns it in `before_save` when the body changes and
+enqueues `FetchLinkPreviewJob` after commit; the job swaps the card into open pages over Turbo
+Streams. Cards refresh after 7 days and failures after 1 hour, but only when the link is posted
+again. **Needs the Solid Queue worker running** (`bin/jobs`), or cards stay pending.
+
+- `PublicHttpClient` is the only safe way to fetch a user-supplied URL: it checks every resolved
+  address, pins the connection to it, and repeats that on each redirect. Do not swap it for
+  `URI.open` or a gem that resolves for itself.
+- Images are copied into Active Storage, so the CSP stays closed and readers' IPs are not leaked.
+- The card shows the host the request ended on, never the page's own claim about itself.
+
+**Deferred:** cards for links already posted (no backfill), cards in debate turns, a composer
+preview / "remove card" control, a card field in `Api::V1`, moderating a card image on its own
+(removing the hoojah does hide it).
+
 ## Stay signed in + installable PWA — DONE ✅ (branch `claude/blissful-davinci-hgdov1`, not merged)
 
 _2026-12-19. Users were being signed out every time the browser or installed app closed,

@@ -13,6 +13,9 @@ class Hujah < ApplicationRecord
   # a `dependent: :destroy` here would erase still-meaningful "someone mentioned you"
   # rows and break spec/requests/api/v1/notifications_spec's no-500 guarantee.
   belongs_to :parent, class_name: "Hujah", optional: true
+  # Info card for the first external link in the body. Shared between hoojahs, so it is
+  # never destroyed with one.
+  belongs_to :link_preview, optional: true
 
   # One image per top-level claim, shown 16:9 below the body. Mirrors User#avatar:
   # same allowed types, same 5 MB cap, same "skip if not attached" validation guard.
@@ -211,7 +214,7 @@ class Hujah < ApplicationRecord
   def visible_children_for(viewer)
     # Moderation: E5 sweep — removed replies vanish from the HTML thread AND the API
     # serializer's children list/count (both share this one gate).
-    scope = children.not_removed.includes(user: {avatar_attachment: :blob}).order(updated_at: :desc)
+    scope = children.not_removed.includes(link_preview: {image_attachment: :blob}, user: {avatar_attachment: :blob}).order(updated_at: :desc)
     scope = scope.where.not(user_id: viewer.hidden_user_ids) if viewer
     visible_ids = viewer ? viewer.following_ids + [viewer.id] : []
     scope.joins(:user).where("users.private = false OR hujahs.user_id IN (?)", visible_ids)
@@ -326,6 +329,22 @@ class Hujah < ApplicationRecord
       end
       self.hashtags = tags # replaces the join set; counter_cache adjusts on add/remove
     end
+  end
+
+  # Link cards: the row is found or created with the save, so the page rendered straight
+  # after posting already knows a card is coming. The fetch waits for the commit, because
+  # the queue writes on its own connection and a job enqueued earlier could run before the
+  # row exists.
+  before_save :assign_link_preview, if: :will_save_change_to_body?
+  after_save_commit :fetch_link_preview, if: :saved_change_to_body?
+
+  # The body as shown beside its link card. A link that ENDS the text is dropped once the
+  # card stands in for it; one mid-sentence stays, or the sentence would lose a word. A
+  # body that is nothing but the link keeps it, so the claim is never blank.
+  def body_beside_link_preview
+    return body unless link_preview&.fetched?
+    text = body.rstrip
+    text.delete_suffix(LinkPreview.extract(text)&.raw.to_s).rstrip.presence || body
   end
 
   # Top-level visibility for LIST surfaces (search). Replies are excluded on purpose:
@@ -616,6 +635,10 @@ class Hujah < ApplicationRecord
       errors.add(:image, "can't be reused from another hoojah")
     end
   end
+
+  def assign_link_preview = self.link_preview = LinkPreview.for_text(body)
+
+  def fetch_link_preview = link_preview&.fetch_later_if_needed
 
   def bust_trending_cache = Rails.cache.delete("trending:v1")
 
